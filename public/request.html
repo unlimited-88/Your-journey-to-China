@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>طلب سفر | Travelt TO China</title><link rel="stylesheet" href="/css/styles.css"></head>
+<body>
+  <nav class="navbar"><a class="brand" href="/">Travelt TO China</a><a href="/" class="btn">العودة للرئيسية</a></nav>
+  <main class="container request-wrap"><div class="section-head"><div class="mini">TRAVEL REQUEST</div><h2>قدّم <span>طلب سفرك</span></h2></div>
+    <form class="request-card" data-request-form><p class="form-error"></p><input type="hidden" name="csrf"><div class="form-grid">
+      <div class="field"><label>الاسم الكامل *</label><input name="full_name" maxlength="100" required></div>
+      <div class="field"><label>رقم الهاتف *</label><input name="phone" maxlength="25" required></div>
+      <div class="field"><label>البريد الإلكتروني</label><input type="email" name="email" maxlength="120"></div>
+      <div class="field"><label>نوع الرحلة *</label><select name="trip_type" required><option value="">اختر النوع</option><option>رحلة تجارية</option><option>رحلة سياحية</option><option>زيارة أسواق تجارية</option><option>زيارة معرض</option></select></div>
+      <div class="field"><label>الوجهة</label><input name="destination" maxlength="100" placeholder="شنغهاي، قوانغتشو، بكين..."></div>
+      <div class="field"><label>تاريخ السفر</label><input type="date" name="travel_date"></div>
+      <div class="field"><label>عدد المسافرين *</label><input type="number" name="travelers" min="1" max="50" value="1" required></div>
+      <div class="field"><label>الميزانية المتوقعة</label><select name="budget"><option value="">لم أحدد بعد</option><option>أقل من 500 دينار</option><option>500 - 1000 دينار</option><option>1000 - 2000 دينار</option><option>أكثر من 2000 دينار</option></select></div>
+      <div class="field full"><label>تفاصيل إضافية</label><textarea name="notes" maxlength="2000"></textarea></div>
+    </div><br><button class="btn" style="width:100%">إرسال طلب السفر</button></form>
+  </main>
+  <script src="/js/app.js"></script>
+</body>
+</html>
