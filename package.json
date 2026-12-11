@@ -1,0 +1,18 @@
+{
+  "name": "travelt-to-china",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "cf:dev": "wrangler dev",
+    "cf:deploy": "wrangler deploy",
+    "cf:d1:create": "wrangler d1 create travelt-to-china",
+    "cf:d1:migrate:local": "wrangler d1 migrations apply travelt-to-china --local",
+    "cf:d1:migrate:remote": "wrangler d1 migrations apply travelt-to-china --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
