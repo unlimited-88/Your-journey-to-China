@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "travelt-to-china",
-      "database_id": " eb1f3f65-93f0-4ef7-89d1-8be9d4a53801",
+      "database_id": " b86d9f3c-8e04-4c67-9a5c-671839b358ba",
       "migrations_dir": "migrations"
     }
   ]
