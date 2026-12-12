@@ -17,3 +17,12 @@
     }
   ]
 }
+
+"previews": {
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_id": "b86d9f3c-8e04-4c67-9a5c-671839b358ba"
+    }
+  ]
+}
