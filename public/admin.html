@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة الإدارة</title><link rel="stylesheet" href="/css/styles.css"></head>
+<body>
+  <nav class="navbar"><a class="brand" href="/">Travelt TO China</a><div class="navlinks"><a href="/">عرض الموقع</a><a href="/admin/logout">تسجيل الخروج</a></div></nav>
+  <main class="admin-area"><h1>إدارة طلبات السفر</h1><p>مراجعة الطلبات وتحديث حالتها.</p><div class="admin-stats"><div class="stat"><strong>{{total}}</strong>إجمالي الطلبات</div><div class="stat"><strong>{{newCount}}</strong>طلبات جديدة</div><div class="stat"><strong>{{doneCount}}</strong>طلبات مكتملة</div></div><div class="table-wrap"><table><tr><th>رقم</th><th>الاسم</th><th>الهاتف</th><th>البريد</th><th>نوع الرحلة</th><th>الوجهة</th><th>التاريخ</th><th>المسافرون</th><th>الميزانية</th><th>التفاصيل</th><th>الحالة</th><th>تحديث</th></tr>{{rows}}</table></div></main>
+  <script src="/js/app.js"></script>
+</body>
+</html>

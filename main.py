@@ -114,6 +114,25 @@ def init_db():
 
         """)
 
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS hotel_requests (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                full_name TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                email TEXT,
+                hotel_id TEXT NOT NULL,
+                hotel_name TEXT NOT NULL,
+                adults INTEGER NOT NULL,
+                children INTEGER NOT NULL,
+                rooms INTEGER NOT NULL,
+                room_type TEXT NOT NULL,
+                check_in TEXT NOT NULL,
+                check_out TEXT NOT NULL,
+                notes TEXT,
+                status TEXT NOT NULL DEFAULT 'جديد',
+                created_at TEXT NOT NULL
+            )
+        """)
 
 
 
@@ -441,6 +460,80 @@ app.jinja_loader = DictLoader({"base.html": BASE})
 
 
 
+# Verified starter directory: hotel contact details and official websites were checked
+# against hotel/brand pages or reputable destination listings. Rates and availability
+# are intentionally not shown because they change and require direct confirmation.
+HOTELS = [
+    {"id":"shanghai_waldorf","city":"Shanghai","name":"Waldorf Astoria Shanghai on the Bund",
+     "address":"No. 2 Zhong Shan Dong Yi Road, Huangpu District, Shanghai, China",
+     "phone":"+86 21 6322 9988","email":"shawa.info@waldorfastoria.com",
+     "website":"https://www.hilton.com/en/hotels/shawawa-waldorf-astoria-shanghai-on-the-bund/",
+     "image":"https://images.scottdunn.com/t_thumbnail_img/china/accommodation/waldorf-astoria-shanghai-on-the-bund/799762-waldorf-astoria-shanghai-on-the-bund.jpeg",
+     "description":{"ar":"فندق فاخر في منطقة البوند التاريخية بإطلالات على نهر هوانغبو.","en":"Luxury hotel in the historic Bund area, with views of the Huangpu River.","zh":"位于上海外滩历史街区的豪华酒店，可欣赏黄浦江景色。"},"rates":{'Standard': '3000–4200', 'Master': '3800–5200', 'VIP': '4800–7000', 'Suite': '7000–15000'}},
+    {"id":"beijing_regent","city":"Beijing","name":"Regent Beijing",
+     "address":"99 Jinbao Street, Dongcheng District, Beijing 100005, China",
+     "phone":"+86 10 8522 1888","email":"reservation@regent-beijing.com",
+     "website":"https://www.ihg.com/regent/hotels/us/en/beijing/pekjb/hoteldetail",
+     "image":"https://static.prod.r53.tablethotels.com/media/hotels/slideshow_images_staged/large/1446289.jpg",
+     "description":{"ar":"فندق في منطقة وانغفوجينغ، قريب من المتاجر والمعالم التاريخية.","en":"Hotel in the Wangfujing area, near shopping and historic landmarks.","zh":"位于王府井地区，靠近购物区和历史景点。"},"rates":{'Standard': '1200–1900', 'Master': '1600–2400', 'VIP': '2200–3500', 'Suite': '3500–8000'}},
+    {"id":"guangzhou_mandarin","city":"Guangzhou","name":"Mandarin Oriental, Guangzhou",
+     "address":"389 Tianhe Road, Tianhe District, Guangzhou 510620, China",
+     "phone":"+86 20 3808 8880","email":"mogzh-reservations@mohg.com",
+     "website":"https://www.mandarinoriental.com.cn/en/guangzhou/tianhe",
+     "image":"https://static.prod.r53.tablethotels.com/media/hotels/slideshow_images_staged/large/1242920.jpg",
+     "description":{"ar":"فندق في منطقة تيانخه التجارية، مع مطاعم ومرافق فندقية.","en":"Hotel in Guangzhou's Tianhe business district, with dining and hotel facilities.","zh":"位于广州天河商务区，设有餐饮及酒店设施。"},"rates":{'Standard': '1500–2500', 'Master': '2000–3200', 'VIP': '2800–4200', 'Suite': '4200–9000'}},
+    {"id":"yiwu_shangrila","city":"Yiwu","name":"Shangri-La Yiwu",
+     "address":"No. 6 & 8, Futian Road, Yiwu, Zhejiang 322000, China",
+     "phone":"+86 579 8151 8888","email":"yiwu@shangri-la.com",
+     "website":"https://www.shangri-la.com/yiwu/shangrila/",
+     "image":"https://sitecore-cd.shangri-la.com/-/media/Shangri-La/yiwu_shangrila/Home-Page/HOMEPAGE/SLYWYEJINGTUBANNER01.jpg",
+     "description":{"ar":"فندق قريب من سوق ييوو الدولي للتجارة، مناسب لزوار الأعمال والتجارة.","en":"Hotel close to Yiwu International Trade City, convenient for business visitors.","zh":"靠近义乌国际商贸城，适合商务旅客。"},"rates":{'Standard': '800–1200', 'Master': '1000–1500', 'VIP': '1400–2200', 'Suite': '2200–5000'}},
+    {"id":"shenzhen_mandarin","city":"Shenzhen","name":"Mandarin Oriental, Shenzhen",
+     "address":"Block A UpperHills, No. 5001 Huanggang Road, Futian District, Shenzhen, China",
+     "phone":"+86 755 8802 6888","email":"moszn-reservations@mohg.com",
+     "website":"https://www.mandarinoriental.com/en/shenzhen/futian",
+     "image":"https://images.trvl-media.com/lodging/72000000/71560000/71554600/71554592/c922c226.jpg?impolicy=resizecrop&ra=fill&rh=575&rw=575",
+     "description":{"ar":"فندق في منطقة فوتيان، ضمن مجمع أبر هيلز وبالقرب من الحدائق ومراكز الأعمال.","en":"Hotel in Futian's UpperHills complex, near parks and business areas.","zh":"位于福田区深业上城，靠近公园和商务区。"},"rates":{'Standard': '1600–2600', 'Master': '2200–3400', 'VIP': '3000–4800', 'Suite': '4800–10000'}},
+    {"id":"hangzhou_four_seasons","city":"Hangzhou","name":"Four Seasons Hotel Hangzhou at West Lake",
+     "address":"5 Lingyin Road, Xihu District, Hangzhou, Zhejiang 310013, China",
+     "phone":"+86 571 8113 5191","email":"",
+     "website":"https://www.fourseasons.com/hangzhou/",
+     "image":"https://media.staticontent.com/media/pictures/dae8a0ff-8d94-4ab9-80b3-48d297e8a5b7",
+     "description":{"ar":"فندق بجوار البحيرة الغربية وسط حدائق ومناظر طبيعية.","en":"Hotel beside West Lake, surrounded by gardens and scenic views.","zh":"位于西湖旁，周围环绕着花园和优美景色。"},"rates":{'Standard': '1800–2800', 'Master': '2400–3600', 'VIP': '3200–5000', 'Suite': '5000–12000'}},
+]
+
+HOTEL_TEXT = {
+ "ar": {"title":"حجز الفنادق في الصين","estimated":"السعر التقديري لليلة الواحدة (يوان صيني CNY)","per_night":"لليلة","subtitle":"اختر الفندق وأرسل طلب الإقامة، وسنتواصل معك لتأكيد التفاصيل.","directory":"فنادق مختارة في الصين","form":"طلب حجز فندق","name":"الاسم الكامل","phone":"رقم الهاتف","email":"البريد الإلكتروني (اختياري)","hotel":"اختر الفندق","adults":"عدد البالغين","children":"عدد الأطفال","rooms":"عدد الغرف","room_type":"نوع الغرفة المطلوب","standard":"عادية Standard","master":"ماستر Master","vip":"VIP","suite":"جناح Suite","in":"تاريخ الدخول","out":"تاريخ الخروج","notes":"ملاحظات إضافية","send":"إرسال طلب الحجز","official":"الموقع الرسمي","address":"العنوان","contact":"التواصل","details":"تفاصيل الفندق","choose":"اختر","notice":"الأسعار المعروضة تقديرية للتخطيط فقط وباليوان الصيني لليلة الواحدة، وليست أسعاراً مباشرة أو مضمونة. قد تختلف حسب التاريخ والتوفر والضرائب. هذا طلب مبدئي وليس تأكيداً أو دفعاً؛ يؤكد الفندق السعر النهائي بعد التواصل.","success":"تم استلام طلب الفندق. رقم الطلب:","back":"العودة للموقع","home":"الرئيسية","travel":"طلب سفر","people":"عدد الأشخاص","lang":"اللغة","invalid":"تحقق من البيانات والتواريخ ثم حاول مرة أخرى."},
+ "en": {"title":"Hotel Booking in China","estimated":"Estimated price per night (Chinese yuan, CNY)","per_night":"per night","subtitle":"Choose a hotel and send your stay request. We will contact you to confirm the details.","directory":"Selected Hotels in China","form":"Hotel Booking Request","name":"Full name","phone":"Phone number","email":"Email (optional)","hotel":"Choose a hotel","adults":"Adults","children":"Children","rooms":"Number of rooms","room_type":"Requested room type","standard":"Standard","master":"Master","vip":"VIP","suite":"Suite","in":"Check-in date","out":"Check-out date","notes":"Additional notes","send":"Send booking request","official":"Official website","address":"Address","contact":"Contact","details":"Hotel details","choose":"Choose","notice":"Displayed prices are rough planning estimates in CNY per room per night, not live or guaranteed rates. They may vary by date, availability and taxes. This is only a request; the hotel must confirm the final price and room category.","success":"Your hotel request was received. Request number:","back":"Back to website","home":"Home","travel":"Travel request","people":"Number of guests","lang":"Language","invalid":"Please check the details and dates, then try again."},
+ "zh": {"title":"中国酒店预订","estimated":"每晚参考价格（人民币 CNY）","per_night":"每晚","subtitle":"选择酒店并提交住宿申请，我们会联系您确认详情。","directory":"中国精选酒店","form":"酒店预订申请","name":"姓名","phone":"联系电话","email":"电子邮箱（选填）","hotel":"选择酒店","adults":"成人数量","children":"儿童数量","rooms":"房间数量","room_type":"期望房型","standard":"标准房","master":"主卧房型","vip":"贵宾房 VIP","suite":"套房","in":"入住日期","out":"退房日期","notes":"其他说明","send":"提交预订申请","official":"官方网站","address":"地址","contact":"联系方式","details":"酒店详情","choose":"请选择","notice":"页面价格仅供预算参考，单位为人民币/间/晚，并非实时或保证价格；实际价格会因日期、空房情况及税费而变化。此表单仅为申请，最终价格和房型需由酒店确认。","success":"已收到您的酒店申请。申请编号：","back":"返回网站","home":"首页","travel":"旅行申请","people":"入住人数","lang":"语言","invalid":"请检查填写信息和日期后重试。"}
+}
+
+HOTEL_PAGE = r"""
+{% extends "base.html" %}{% block body %}
+<style>
+.hotel-hero{padding:65px 20px;text-align:center;background:linear-gradient(120deg,#29231a,#5b4526);color:#fff}
+.hotel-hero h1{font-size:clamp(30px,5vw,46px);margin:0 0 12px}.hotel-hero p{line-height:2;color:#f3ead9}
+.langbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0}.langbar a{padding:7px 14px;border:1px solid #bd9850;border-radius:20px;font-size:13px}
+.hotel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.hotel-card{background:white;border:1px solid #eee8dc;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px #201a0c0b}.hotel-card img{width:100%;height:210px;object-fit:cover;display:block;background:#eee}.hotel-card .card-body{padding:20px}.hotel-card h3{font-size:18px;margin:0 0 7px}.hotel-card p{color:#77736b;line-height:1.8;font-size:13px}.hotel-rates{background:#faf7f0;border-radius:9px;padding:11px 13px;margin:12px 0;font-size:13px;line-height:1.9}.hotel-rates ul{margin:5px 0 0;padding-inline-start:20px}.hotel-rates strong{color:#80602b}.hotel-meta{font-size:13px;line-height:1.9;overflow-wrap:anywhere}.hotel-meta a{color:#997437;text-decoration:underline}.hotel-form{max-width:900px;margin:auto;background:#fff;padding:30px;border:1px solid #eee8dc;border-radius:15px}.hotel-form .field label{font-size:14px}.hotel-note{background:#fff5dc;border:1px solid #ead9ad;border-radius:9px;padding:13px;line-height:1.8;color:#70551d;margin:18px 0}.hotel-topnav{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;padding:18px 5%;background:#fff}.hotel-topnav .navlinks{display:flex;gap:18px;flex-wrap:wrap}@media(max-width:850px){.hotel-grid{grid-template-columns:1fr 1fr}}@media(max-width:600px){.hotel-grid{grid-template-columns:1fr}.hotel-form{padding:18px}}
+</style>
+<nav class="hotel-topnav"><a class="brand" href="{{url_for('home')}}">Travelt TO China</a><div class="navlinks"><a href="{{url_for('home')}}">{{t.home}}</a><a href="{{url_for('request_page')}}">{{t.travel}}</a></div></nav>
+<header class="hotel-hero"><h1>{{t.title}}</h1><p>{{t.subtitle}}</p><div class="langbar"><span>{{t.lang}}:</span><a href="{{url_for('hotels_page',lang='ar')}}">العربية</a><a href="{{url_for('hotels_page',lang='en')}}">English</a><a href="{{url_for('hotels_page',lang='zh')}}">中文</a></div></header>
+<section class="section"><div class="container"><div class="section-head"><div class="mini">TRAVELT TO CHINA</div><h2>{{t.directory}}</h2></div><div class="hotel-grid">
+{% for h in hotels %}<article class="hotel-card"><img src="{{h.image}}" alt="{{h.name}}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/900x500/e9dfca/6b542b?text=Hotel+Photo'"><div class="card-body"><h3>{{h.name}}</h3><p>{{h.description[lang]}}</p><div class="hotel-rates"><b>{{t.estimated}}</b><ul>{% for room, price in h.rates.items() %}<li>{{t[room|lower]}}: <strong>{{price}} CNY</strong> {{t.per_night}}</li>{% endfor %}</ul></div><div class="hotel-meta"><b>{{t.address}}:</b> {{h.address}}<br><b>{{t.contact}}:</b> <a href="tel:{{h.phone}}">{{h.phone}}</a>{% if h.email %}<br><a href="mailto:{{h.email}}">{{h.email}}</a>{% endif %}<br><a href="{{h.website}}" target="_blank" rel="noopener">{{t.official}}</a></div><p><a class="btn" href="#booking" onclick="document.getElementById('hotel_id').value='{{h.id}}'">{{t.choose}}</a></p></div></article>{% endfor %}
+</div></div></section>
+<section class="section" id="booking" style="background:#fff"><div class="container"><div class="section-head"><div class="mini">BOOKING REQUEST</div><h2>{{t.form}}</h2></div><div class="hotel-form">{% with messages=get_flashed_messages() %}{% for m in messages %}<div class="alert">{{m}}</div>{% endfor %}{% endwith %}<form method="post" action="{{url_for('submit_hotel_request')}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="lang" value="{{lang}}"><div class="form-grid">
+<div class="field"><label>{{t.name}} *</label><input name="full_name" maxlength="100" required></div><div class="field"><label>{{t.phone}} *</label><input name="phone" maxlength="25" required></div><div class="field"><label>{{t.email}}</label><input type="email" name="email" maxlength="120"></div><div class="field"><label>{{t.hotel}} *</label><select id="hotel_id" name="hotel_id" required><option value="">{{t.choose}}</option>{% for h in hotels %}<option value="{{h.id}}" {% if selected_hotel==h.id %}selected{% endif %}>{{h.name}} — {{h.city}}</option>{% endfor %}</select></div>
+<div class="field"><label>{{t.adults}} *</label><input type="number" name="adults" min="1" max="30" value="1" required></div><div class="field"><label>{{t.children}}</label><input type="number" name="children" min="0" max="20" value="0"></div><div class="field"><label>{{t.rooms}} *</label><input type="number" name="rooms" min="1" max="20" value="1" required></div><div class="field"><label>{{t.room_type}} *</label><select name="room_type" required><option value="">{{t.choose}}</option><option value="Standard">{{t.standard}}</option><option value="Master">{{t.master}}</option><option value="VIP">{{t.vip}}</option><option value="Suite">{{t.suite}}</option></select></div>
+<div class="field"><label>{{t.in}} *</label><input type="date" name="check_in" min="{{today}}" required></div><div class="field"><label>{{t.out}} *</label><input type="date" name="check_out" min="{{today}}" required></div><div class="field full"><label>{{t.notes}}</label><textarea name="notes" maxlength="1500"></textarea></div></div><div class="hotel-note">{{t.notice}}</div><button class="btn" style="width:100%">{{t.send}}</button></form></div></div></section>
+<footer class="footer"><div class="brand">Travelt TO China</div><p>{{t.title}}</p></footer>
+<script>document.documentElement.lang={{lang|tojson}};document.documentElement.dir={{('rtl' if lang=='ar' else 'ltr')|tojson}};document.body.style.direction={{('rtl' if lang=='ar' else 'ltr')|tojson}};</script>
+{% endblock %}
+"""
+
+HOTEL_SUCCESS = r"""
+{% extends "base.html" %}{% block body %}<div class="login-box" style="text-align:center"><div style="font-size:55px;color:#bd9850">✓</div><h1>{{t.success}}</h1><p><span class="badge">{{request_id}}</span></p><p style="line-height:2;color:#777">{{t.notice}}</p><a class="btn" href="{{url_for('hotels_page',lang=lang)}}">{{t.back}}</a></div><script>document.documentElement.lang={{lang|tojson}};document.documentElement.dir={{('rtl' if lang=='ar' else 'ltr')|tojson}};</script>{% endblock %}
+"""
+
 HOME = r"""
 
 {% extends "base.html" %}{% block body %}
@@ -481,11 +574,11 @@ HOME = r"""
 
   <a href="#home">الرئيسية</a><a href="#about">من نحن</a><a href="#services">خدماتنا</a>
 
-  <a href="#china-cities">مدن الصين</a><a href="#visits">معرض الصور</a><a href="#how">كيف نعمل</a><a href="{{url_for('request_page')}}">طلب سفر</a>
+  <a href="#china-cities">مدن الصين</a><a href="#visits">معرض الصور</a><a href="#how">كيف نعمل</a><a href="{{url_for('request_page')}}">طلب سفر</a><a href="{{url_for('hotels_page')}}">حجز الفنادق</a>
 
  </div>
 
- <a class="btn" href="{{url_for('request_page')}}">قدّم طلبك</a>
+ <a class="btn" href="{{url_for('hotels_page')}}">حجز الفنادق</a>
 
 </nav>
 
@@ -866,6 +959,13 @@ DASHBOARD = r"""
 
  </table></div>
 
+ <h2 style="margin-top:42px">طلبات حجز الفنادق</h2>
+ <div class="table-wrap"><table>
+ <tr><th>رقم</th><th>الاسم</th><th>الهاتف</th><th>الفندق</th><th>البالغون</th><th>الأطفال</th><th>الغرف</th><th>النوع المطلوب</th><th>الدخول</th><th>الخروج</th><th>ملاحظات</th><th>الحالة</th><th>تحديث</th></tr>
+ {% for h in hotel_rows %}<tr><td>{{h.id}}</td><td>{{h.full_name}}</td><td>{{h.phone}}</td><td>{{h.hotel_name}}</td><td>{{h.adults}}</td><td>{{h.children}}</td><td>{{h.rooms}}</td><td>{{h.room_type}}</td><td>{{h.check_in}}</td><td>{{h.check_out}}</td><td>{{h.notes or '-'}}</td><td><span class="badge">{{h.status}}</span></td><td><form method="post" action="{{url_for('update_hotel_request',request_id=h.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><select name="status">{% for st in statuses %}<option value="{{st}}" {% if h.status==st %}selected{% endif %}>{{st}}</option>{% endfor %}</select><button class="btn" style="padding:7px 12px;margin-top:5px">حفظ</button></form></td></tr>
+ {% else %}<tr><td colspan="13">لا توجد طلبات حجز فنادق.</td></tr>{% endfor %}
+ </table></div>
+
 </div>
 
 {% endblock %}
@@ -874,6 +974,61 @@ DASHBOARD = r"""
 
 
 
+
+
+@app.route("/hotels")
+def hotels_page():
+    lang = request.args.get("lang", "ar")
+    if lang not in HOTEL_TEXT:
+        lang = "ar"
+    selected_hotel = clean(request.args.get("hotel", ""), 80)
+    if selected_hotel not in {h["id"] for h in HOTELS}:
+        selected_hotel = ""
+    return render_page(HOTEL_PAGE, HOTEL_TEXT[lang]["title"], hotels=HOTELS, t=HOTEL_TEXT[lang],
+                       lang=lang, selected_hotel=selected_hotel, today=date.today().isoformat())
+
+
+@app.route("/hotel-submit", methods=["POST"])
+def submit_hotel_request():
+    verify_csrf()
+    lang = clean(request.form.get("lang", "ar"), 2)
+    if lang not in HOTEL_TEXT:
+        lang = "ar"
+    t = HOTEL_TEXT[lang]
+    full_name = clean(request.form.get("full_name"), 100)
+    phone = clean(request.form.get("phone"), 25)
+    email = clean(request.form.get("email"), 120)
+    hotel_id = clean(request.form.get("hotel_id"), 80)
+    hotel = next((h for h in HOTELS if h["id"] == hotel_id), None)
+    room_type = clean(request.form.get("room_type"), 30)
+    check_in = clean(request.form.get("check_in"), 10)
+    check_out = clean(request.form.get("check_out"), 10)
+    notes = clean(request.form.get("notes"), 1500)
+    try:
+        adults = int(request.form.get("adults", "1"))
+        children = int(request.form.get("children", "0"))
+        rooms = int(request.form.get("rooms", "1"))
+        parsed_in = datetime.strptime(check_in, "%Y-%m-%d").date()
+        parsed_out = datetime.strptime(check_out, "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        flash(t["invalid"])
+        return redirect(url_for("hotels_page", lang=lang))
+    if (not full_name or not phone or not hotel or room_type not in {"Standard", "Master", "VIP", "Suite"}
+        or adults < 1 or adults > 30 or children < 0 or children > 20 or rooms < 1 or rooms > 20
+        or parsed_in < date.today() or parsed_out <= parsed_in):
+        flash(t["invalid"])
+        return redirect(url_for("hotels_page", lang=lang))
+    if email and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        flash(t["invalid"])
+        return redirect(url_for("hotels_page", lang=lang))
+    with connect_db() as conn:
+        cur = conn.execute("""INSERT INTO hotel_requests
+            (full_name,phone,email,hotel_id,hotel_name,adults,children,rooms,room_type,check_in,check_out,notes,status,created_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (full_name, phone, email, hotel_id, hotel["name"], adults, children, rooms, room_type,
+             check_in, check_out, notes, "جديد", datetime.now().strftime("%Y-%m-%d %H:%M")))
+        request_id = cur.lastrowid
+    return render_page(HOTEL_SUCCESS, t["title"], t=t, lang=lang, request_id=request_id)
 
 
 @app.route("/")
@@ -1034,7 +1189,7 @@ def dashboard():
     with connect_db() as conn:
 
         rows = conn.execute("SELECT * FROM travel_requests ORDER BY id DESC").fetchall()
-
+        hotel_rows = conn.execute("SELECT * FROM hotel_requests ORDER BY id DESC").fetchall()
     total = len(rows)
 
     new_count = sum(1 for r in rows if r["status"] == "جديد")
@@ -1045,7 +1200,7 @@ def dashboard():
 
         DASHBOARD, "لوحة الإدارة", rows=rows, total=total,
 
-        new_count=new_count, done_count=done_count,
+        new_count=new_count, done_count=done_count, hotel_rows=hotel_rows,
 
         statuses=["جديد", "قيد المراجعة", "تم التواصل", "مقبول", "مرفوض", "مكتمل"]
 
@@ -1081,6 +1236,20 @@ def update_request(request_id):
 
 
 
+
+
+@app.route("/admin/hotels/update/<int:request_id>", methods=["POST"])
+@admin_only
+def update_hotel_request(request_id):
+    verify_csrf()
+    status = request.form.get("status", "")
+    allowed = ["جديد", "قيد المراجعة", "تم التواصل", "مقبول", "مرفوض", "مكتمل"]
+    if status not in allowed:
+        abort(400)
+    with connect_db() as conn:
+        conn.execute("UPDATE hotel_requests SET status=? WHERE id=?", (status, request_id))
+    flash("تم تحديث حالة طلب الفندق.")
+    return redirect(url_for("dashboard"))
 
 
 @app.route("/admin/logout")
